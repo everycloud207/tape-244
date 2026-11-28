@@ -128,6 +128,14 @@ MainComponent::MainComponent()
 
     auto savedDevice = settings->getXmlValue ("audioDevice");
     deviceManager.initialise (16, 4, savedDevice.get(), true);
+
+    // First launch: ask for a small buffer so playing through the desk feels immediate
+    if (savedDevice == nullptr)
+    {
+        auto setup = deviceManager.getAudioDeviceSetup();
+        setup.bufferSize = 128;
+        deviceManager.setAudioDeviceSetup (setup, true);
+    }
     deviceManager.addAudioCallback (&engine);
 
     // ---- meters and strips ----
