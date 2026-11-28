@@ -1,0 +1,51 @@
+name: Build Mac plugin
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache JUCE download
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: juce-8.0.9-${{ runner.os }}
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release -j 4
+
+      - name: Sign (ad-hoc) and package
+        run: |
+          set -e
+          ART="build/Cassette4_artefacts/Release"
+          mkdir -p out
+          cp -R "$ART/AU/Cassette 4.component" out/
+          cp -R "$ART/VST3/Cassette 4.vst3" out/
+          codesign --force --deep -s - "out/Cassette 4.component"
+          codesign --force --deep -s - "out/Cassette 4.vst3"
+          cp INSTALL.txt out/
+          cd out && ditto -c -k --sequesterRsrc . ../Cassette4-mac.zip
+
+      - name: Validate AU with auval
+        run: |
+          set -e
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "out/Cassette 4.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          auval -a | grep -i cs4t || true
+          auval -v aufx Cs4t Evcl
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cassette4-mac
+          path: Cassette4-mac.zip

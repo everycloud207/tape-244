@@ -1,0 +1,11 @@
+CASSETTE 4 - install on a Mac (Logic Pro)
+
+1. Open Finder, press Cmd+Shift+G and paste:
+   ~/Library/Audio/Plug-Ins/Components
+2. Drag "Cassette 4.component" into that folder.
+   (Optional, for other DAWs: put "Cassette 4.vst3" in ~/Library/Audio/Plug-Ins/VST3)
+3. Open Terminal and paste this line, then press Return:
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Cassette 4.component"
+   (This tells macOS the download is OK. The plugin isn't signed by Apple.)
+4. Restart Logic. Find it under Audio FX > Audio Units > everycloud > Cassette 4.
+   If it doesn't show: Logic Pro > Settings > Plug-in Manager, select it and click "Reset & Rescan Selection".
