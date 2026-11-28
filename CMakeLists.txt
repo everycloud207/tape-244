@@ -41,9 +41,40 @@ target_compile_definitions(Cassette4 PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
-    JUCE_DISPLAY_SPLASH_SCREEN=0)
+)
 
 target_link_libraries(Cassette4
+    PRIVATE
+        juce::juce_audio_utils
+        juce::juce_dsp
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_lto_flags
+        juce::juce_recommended_warning_flags)
+
+# ---------------------------------------------------------------------------
+# Cassette 4 Studio: standalone 4-track cassette recorder app
+# ---------------------------------------------------------------------------
+juce_add_gui_app(Cassette4Studio
+    PRODUCT_NAME "Cassette 4 Studio"
+    COMPANY_NAME "everycloud"
+    BUNDLE_ID "com.everycloud.cassette4studio"
+    MICROPHONE_PERMISSION_ENABLED TRUE
+    MICROPHONE_PERMISSION_TEXT "Cassette 4 Studio records from your audio interface inputs.")
+
+target_sources(Cassette4Studio PRIVATE
+    App/Main.cpp
+    App/MainComponent.cpp
+    App/Widgets.cpp
+    App/Engine.cpp)
+
+target_compile_definitions(Cassette4Studio PRIVATE
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_APPLICATION_NAME_STRING="$<TARGET_PROPERTY:Cassette4Studio,JUCE_PRODUCT_NAME>"
+    JUCE_APPLICATION_VERSION_STRING="$<TARGET_PROPERTY:Cassette4Studio,JUCE_VERSION>")
+
+target_link_libraries(Cassette4Studio
     PRIVATE
         juce::juce_audio_utils
         juce::juce_dsp

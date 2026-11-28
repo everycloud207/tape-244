@@ -15,7 +15,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/_deps
-          key: juce-8.0.9-${{ runner.os }}
+          key: juce-8.0.9-${{ runner.os }}-v2
 
       - name: Configure
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release
@@ -44,8 +44,24 @@ jobs:
           auval -a | grep -i cs4t || true
           auval -v aufx Cs4t Evcl
 
-      - name: Upload
+      - name: Package Cassette 4 Studio app
+        run: |
+          set -e
+          APP="build/Cassette4Studio_artefacts/Release/Cassette 4 Studio.app"
+          mkdir -p studio
+          cp -R "$APP" studio/
+          codesign --force --deep -s - "studio/Cassette 4 Studio.app"
+          cp APP-INSTALL.txt studio/
+          cd studio && ditto -c -k --sequesterRsrc . ../Cassette4Studio-mac.zip
+
+      - name: Upload plugin
         uses: actions/upload-artifact@v4
         with:
           name: Cassette4-mac
           path: Cassette4-mac.zip
+
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cassette4Studio-mac
+          path: Cassette4Studio-mac.zip
