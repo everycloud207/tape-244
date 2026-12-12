@@ -11,7 +11,13 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # Two kinds of Mac runner, because GitHub's Apple Silicon queue can stall for a long time.
+    # Both produce the same universal (Apple Silicon + Intel) plugin; use whichever finishes first.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
 
@@ -19,7 +25,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/_deps
-          key: juce-8.0.9-${{ runner.os }}-v2
+          key: juce-8.0.9-${{ matrix.runner }}-v2
 
       - name: Configure
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release
@@ -42,7 +48,7 @@ jobs:
       - name: Upload plugin
         uses: actions/upload-artifact@v4
         with:
-          name: JonesUniverseEcho-mac
+          name: JonesUniverseEcho-mac-${{ matrix.runner }}
           path: JonesUniverseEcho-mac.zip
 
       - name: Validate AU with auval

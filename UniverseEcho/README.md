@@ -44,7 +44,7 @@ A three-head tape echo with spring reverb (AU / VST3), modelled as closely as po
 
 ## Building
 
-Pushes that touch `UniverseEcho/` build the Mac AU + VST3 on GitHub Actions (*Build Jones Universe Echo*); download **JonesUniverseEcho-mac** and follow `INSTALL.txt`.
+Pushes that touch `UniverseEcho/` build the Mac AU + VST3 on GitHub Actions (*Build Jones Universe Echo*); download **JonesUniverseEcho-mac-...** (either runner, same plugin) and follow `INSTALL.txt`.
 
 Local: `cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --target UniverseEcho_AU UniverseEcho_VST3`
 

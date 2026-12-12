@@ -32,7 +32,7 @@ The order follows the classic approach: drive and shape tone first, the FET grab
 
 ## Building
 
-Built from the repo root with the rest of the project. Pushes to `main` (or the `vocal-chain` branch) that touch `VocalChain/` build the Mac AU + VST3 on GitHub Actions: download **VocalChain-mac** from the latest *Build Vocal Chain* run and follow `INSTALL.txt`.
+Built from the repo root with the rest of the project. Pushes to `main` (or the `vocal-chain` branch) that touch `VocalChain/` build the Mac AU + VST3 on GitHub Actions: download **VocalChain-mac-...** (either runner, same plugin) from the latest *Build Vocal Chain* run and follow `INSTALL.txt`.
 
 Local: `cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --target VocalChain_AU VocalChain_VST3`
 
