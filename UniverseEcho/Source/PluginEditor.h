@@ -32,6 +32,7 @@ class LeverSwitch : public juce::ToggleButton
 public:
     LeverSwitch (juce::String up, juce::String down) : upText (std::move (up)), downText (std::move (down)) {}
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+    juce::Colour textOn { 0xfff4f1e8 }, textOff { 0xff9db09c };
 private:
     juce::String upText, downText;
 };
@@ -58,17 +59,22 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
 
-    static constexpr int designW = 1200, designH = 640;
+    static constexpr int designW = 1200, frontH = 470, lidH = 290;
+    int designH() const { return frontH + (lidOpen ? lidH : 0); }
+    void setLidOpen (bool open);
 
 private:
     void timerCallback() override;
-    void paintUnit (juce::Graphics&);
+    void paintFront (juce::Graphics&);
 
     struct Unit : juce::Component
     {
         std::function<void (juce::Graphics&)> painter;
         void paint (juce::Graphics& g) override { if (painter) painter (g); }
     };
+    Unit front;
+    bool lidOpen = false;
+    juce::TextButton lidButton { "OPEN LID" };
 
     struct Knob
     {

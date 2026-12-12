@@ -111,7 +111,9 @@ static int shot (const File& png, int preset)
     proc.setCurrentProgram (preset);
     proc.prepareToPlay (48000.0, 256);
     std::unique_ptr<AudioProcessorEditor> ed (proc.createEditor());
-    ed->setSize (UniverseEchoEditor::designW, UniverseEchoEditor::designH);
+    auto* ue = dynamic_cast<UniverseEchoEditor*> (ed.get());
+    if (std::getenv ("UE_LID") != nullptr) ue->setLidOpen (true);
+    ed->setSize (UniverseEchoEditor::designW, ue->designH());
     auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
     png.deleteFile();
     FileOutputStream os (png);

@@ -2,6 +2,10 @@
 
 ![Jones Universe Echo](screenshot.png)
 
+Green-and-silver front panel on a black tolex case, like the original. **Open Lid** shows the tape transport underneath (tape loop, erase/record/playback heads lighting up per mode, capstan turning at the motor speed, spring tank):
+
+![Lid open](screenshot-lid.png)
+
 A three-head tape echo with spring reverb (AU / VST3), modelled as closely as possible on the classic 1974 Japanese tape echo / spring reverb unit. Not affiliated with Roland; the original is referred to only to describe what's modelled.
 
 ## Front panel (as on the original)
@@ -25,7 +29,7 @@ A three-head tape echo with spring reverb (AU / VST3), modelled as closely as po
 - **Tape**: New / Used / Old - wow and flutter depth, top-end loss, hiss and oxide wear.
 - **Splice** - the tape loop's splice coming round: a small dropout as it passes each head and a speed bump through the capstan.
 - **Dry** - turn off for use on an aux send.
-- **Output**, **Presets**.
+- **Output**, **Presets**, **Open Lid**.
 
 ## How it's modelled
 

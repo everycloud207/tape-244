@@ -15,6 +15,11 @@ namespace Col
     const Colour amber     { 0xffffb13b };
     const Colour lamp      { 0xffff3a24 };
     const Colour accent    { 0xff3fa66a };   // green trim
+    const Colour green     { 0xff4d6b52 };   // front panel green
+    const Colour greenDark { 0xff36503c };
+    const Colour onGreen   { 0xfff4f1e8 };   // white legends on the green
+    const Colour onGreenDim{ 0xffb9c9b6 };
+    const Colour ink       { 0xff141414 };   // black legends on the silver
 }
 
 static Font font (float h, bool bold = false) { return Font (FontOptions (h, bold ? Font::bold : Font::plain)); }
@@ -89,11 +94,12 @@ void EchoLookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h,
         for (int i = 0; i <= 10; ++i)
         {
             const float a = a0 + (a1 - a0) * (float) i / 10.0f;
-            g.setColour (Col::legendDim);
+            const Colour legendCol = s.findColour (Slider::textBoxTextColourId);
+            g.setColour (legendCol.withAlpha (0.7f));
             g.drawLine ({ c.getPointOnCircumference (R * 0.80f, a), c.getPointOnCircumference (R * 0.86f, a) }, 1.0f);
             if (i % 2 == 0)
             {
-                g.setColour (Col::legend.withAlpha (0.8f));
+                g.setColour (legendCol);
                 g.drawText (String (i), Rectangle<float> (16, 10).withCentre (c.getPointOnCircumference (R * 0.97f, a)), Justification::centred);
             }
         }
@@ -205,9 +211,9 @@ void LeverSwitch::paintButton (Graphics& g, bool highlighted, bool)
     auto r = getLocalBounds().toFloat();
     const bool up = getToggleState();
     g.setFont (font (10.0f, true));
-    g.setColour (up ? Col::legend : Col::legendDim);
+    g.setColour (up ? textOn : textOff);
     g.drawText (upText, r.removeFromTop (13), Justification::centred);
-    g.setColour (up ? Col::legendDim : Col::legend);
+    g.setColour (up ? textOff : textOn);
     g.drawText (downText, r.removeFromBottom (13), Justification::centred);
 
     const auto c = r.getCentre();
@@ -373,67 +379,83 @@ UniverseEchoEditor::Knob& UniverseEchoEditor::addKnob (const char* id, const Str
     auto& s = k->slider;
     s.setColour (Slider::textBoxOutlineColourId, Colours::transparentBlack);
     s.setColour (Slider::textBoxBackgroundColourId, Colours::transparentBlack);
-    s.setColour (Slider::textBoxTextColourId, Col::legendDim);
+    s.setColour (Slider::textBoxTextColourId, Col::onGreen);
     s.setSliderStyle (Slider::RotaryHorizontalVerticalDrag);
     s.setTextBoxStyle (textBox ? Slider::TextBoxBelow : Slider::NoTextBox, true, d + 20, 14);
     s.getProperties().set ("knob", style);
     s.setBounds (cx - d / 2 - 10, cy - d / 2, d + 20, d + (textBox ? 16 : 0));
     if (! textBox) s.setPopupDisplayEnabled (true, true, this);
-    unit.addAndMakeVisible (s);
+    front.addAndMakeVisible (s);
     k->attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (processor.apvts, id, s);
 
     k->label.setText (name, dontSendNotification);
-    k->label.setFont (font (11.0f, true));
-    k->label.setColour (Label::textColourId, Col::legend);
+    k->label.setFont (font (11.5f, true));
+    k->label.setColour (Label::textColourId, Col::onGreen);
     k->label.setJustificationType (Justification::centred);
-    k->label.setBounds (cx - 60, cy - d / 2 - 18, 120, 15);
+    k->label.setBounds (cx - 60, cy - d / 2 - 19, 120, 15);
     k->label.setInterceptsMouseClicks (false, false);
-    unit.addAndMakeVisible (k->label);
+    front.addAndMakeVisible (k->label);
 
     knobs.push_back (std::move (k));
     return *knobs.back();
+}
+
+// Layout of the front (design coordinates, lid closed):
+//   0-20 tolex   20-74 silver name strip   74-332 green control field   332-372 silver jack strip
+//   378-470 extras drawer (not on the original)
+namespace L
+{
+    constexpr int greenTop = 74, greenBottom = 332, stripBottom = 372;
+    constexpr int modeX = 478, modeY = 204;
+    constexpr int knobY = 214, knobD = 68;
 }
 
 UniverseEchoEditor::UniverseEchoEditor (UniverseEchoProcessor& p)
     : AudioProcessorEditor (&p), processor (p), transport (p)
 {
     setLookAndFeel (&lnf);
-    unit.setSize (designW, designH);
-    unit.painter = [this] (Graphics& g) { paintUnit (g); };
+    unit.setSize (designW, frontH);
+    unit.painter = [] (Graphics& g) { g.fillAll (Col::tolex); };
     addAndMakeVisible (unit);
 
-    transport.setBounds (22, 20, designW - 44, 272);
-    unit.addAndMakeVisible (transport);
+    front.setBounds (0, 0, designW, frontH);
+    front.painter = [this] (Graphics& g) { paintFront (g); };
+    unit.addAndMakeVisible (front);
 
-    // ---- Front panel
-    addKnob (PID::input, "INPUT VOLUME", "re", 92, 462, 78);
-    meter.setBounds (222, 392, 160, 112);
-    unit.addAndMakeVisible (meter);
+    transport.setBounds (22, 16, designW - 44, lidH - 26);
+    unit.addChildComponent (transport);
 
-    echoSwitch.setBounds (165, 440, 44, 78);
-    unit.addAndMakeVisible (echoSwitch);
+    // ---- Left: level meter, peak lamp, input volume, echo/normal
+    meter.setBounds (42, 96, 192, 112);
+    front.addAndMakeVisible (meter);
+    addKnob (PID::input, "INPUT VOLUME", "re", 100, 272, 60);
+    echoSwitch.setBounds (198, 236, 46, 80);
+    front.addAndMakeVisible (echoSwitch);
     echoAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (processor.apvts, PID::echoIn, echoSwitch);
 
-    modeKnob = &addKnob (PID::mode, "", "mode", 540, 462, 128, false);
+    // ---- Centre: mode selector
+    modeKnob = &addKnob (PID::mode, "", "mode", L::modeX, L::modeY, 138, false);
     modeKnob->slider.setRotaryParameters (MathConstants<float>::pi * 1.18f, MathConstants<float>::pi * 2.82f, true);
     modeKnob->slider.setPopupDisplayEnabled (false, false, nullptr);
     modeKnob->label.setVisible (false);
 
-    const int row = 462, d = 66;
-    addKnob (PID::bass,      "BASS",          "re", 700, row, d);
-    addKnob (PID::treble,    "TREBLE",        "re", 788, row, d);
-    addKnob (PID::revVol,    "REVERB VOLUME", "re", 876, row, d);
-    addKnob (PID::rate,      "REPEAT RATE",   "re", 976, row, d);
-    addKnob (PID::intensity, "INTENSITY",     "re", 1064, row, d);
-    addKnob (PID::echoVol,   "ECHO VOLUME",   "re", 1146, row, d);
+    // ---- Right: echo controls, then tone and reverb
+    const int y = L::knobY, d = L::knobD;
+    addKnob (PID::rate,      "REPEAT RATE",   "re", 672, y, d);
+    addKnob (PID::intensity, "INTENSITY",     "re", 762, y, d);
+    addKnob (PID::echoVol,   "ECHO VOLUME",   "re", 852, y, d);
+    addKnob (PID::bass,      "BASS",          "re", 960, y, d);
+    addKnob (PID::treble,    "TREBLE",        "re", 1046, y, d);
+    addKnob (PID::revVol,    "REVERB VOLUME", "re", 1134, y, d);
 
-    // ---- Extras strip
-    presetBox.setBounds (150, 588, 250, 30);
+    // ---- Extras drawer
+    const int ey = 402;
+    presetBox.setBounds (110, ey, 230, 30);
     const auto& presets = getFactoryPresets();
     for (int i = 0; i < (int) presets.size(); ++i) presetBox.addItem (presets[(size_t) i].name, i + 1);
     presetBox.setSelectedId (processor.getCurrentProgram() + 1, dontSendNotification);
     presetBox.onChange = [this] { processor.setCurrentProgram (presetBox.getSelectedId() - 1); };
-    unit.addAndMakeVisible (presetBox);
+    front.addAndMakeVisible (presetBox);
 
     auto* tapeParam = processor.apvts.getParameter (PID::tapeAge);
     tapeAtt = std::make_unique<ParameterAttachment> (*tapeParam, [this] (float v)
@@ -444,137 +466,203 @@ UniverseEchoEditor::UniverseEchoEditor (UniverseEchoProcessor& p)
     for (int i = 0; i < 3; ++i)
     {
         auto* b = tapeButtons.add (new TextButton (ages[i]));
-        b->setBounds (500 + i * 62, 588, 58, 30);
+        b->setBounds (430 + i * 60, ey, 56, 30);
         b->onClick = [this, i] { tapeAtt->setValueAsCompleteGesture ((float) i); };
-        unit.addAndMakeVisible (b);
+        front.addAndMakeVisible (b);
     }
     tapeAtt->sendInitialUpdate();
 
-    spliceSwitch.setBounds (722, 570, 50, 66);
-    unit.addAndMakeVisible (spliceSwitch);
+    for (auto* sw : { &spliceSwitch, &drySwitch })
+    {
+        sw->textOn = Col::legend; sw->textOff = Col::legendDim;
+        front.addAndMakeVisible (*sw);
+    }
+    spliceSwitch.setBounds (640, 382, 50, 82);
+    drySwitch.setBounds (708, 382, 50, 82);
     spliceAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (processor.apvts, PID::splice, spliceSwitch);
-    drySwitch.setBounds (790, 570, 50, 66);
-    unit.addAndMakeVisible (drySwitch);
     dryAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (processor.apvts, PID::dry, drySwitch);
 
-    auto& out = addKnob (PID::output, "OUTPUT", "re", 900, 606, 34, false);
+    auto& out = addKnob (PID::output, "OUTPUT", "re", 850, ey + 15, 36, false);
     out.slider.getProperties().set ("scale", false);
-    out.label.setBounds (840, 598, 40, 15);
-    out.label.setFont (font (10.0f, true));
+    out.label.setBounds (772, ey + 8, 56, 15);
+    out.label.setFont (font (10.5f, true));
+    out.label.setColour (Label::textColourId, Col::legendDim);
+
+    lidButton.setClickingTogglesState (false);
+    lidButton.setBounds (1040, ey, 130, 30);
+    lidButton.onClick = [this] { setLidOpen (! lidOpen); };
+    front.addAndMakeVisible (lidButton);
 
     setResizable (true, true);
-    setResizeLimits (designW / 2, designH / 2, designW * 3 / 2, designH * 3 / 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / (double) designH);
-    setSize (designW * 85 / 100, designH * 85 / 100);
+    setLidOpen (false);
     startTimerHz (30);
 }
 
 UniverseEchoEditor::~UniverseEchoEditor() { setLookAndFeel (nullptr); }
 
+void UniverseEchoEditor::setLidOpen (bool open)
+{
+    const float scale = getWidth() > 0 ? (float) getWidth() / (float) designW : 0.85f;
+    lidOpen = open;
+    lidButton.setButtonText (open ? "CLOSE LID" : "OPEN LID");
+    lidButton.setToggleState (open, dontSendNotification);
+    transport.setVisible (open);
+    unit.setSize (designW, designH());
+    front.setTopLeftPosition (0, open ? lidH : 0);
+
+    setResizeLimits (designW / 2, designH() / 2, designW * 3 / 2, designH() * 3 / 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / (double) designH());
+    setSize (roundToInt (designW * scale), roundToInt ((float) designH() * scale));
+}
+
 void UniverseEchoEditor::paint (Graphics& g) { g.fillAll (Col::tolex); }
 
 void UniverseEchoEditor::resized() { unit.setTransform (AffineTransform::scale ((float) getWidth() / (float) designW)); }
 
-void UniverseEchoEditor::paintUnit (Graphics& g)
+void UniverseEchoEditor::paintFront (Graphics& g)
 {
-    // Tolex body
+    const float W = (float) designW;
+
+    // Black tolex case with a fine grain
     g.fillAll (Col::tolex);
     Random rnd (3);
-    for (int i = 0; i < 2200; ++i)
+    for (int i = 0; i < 1600; ++i)
     {
-        g.setColour (Colours::white.withAlpha (0.02f * rnd.nextFloat()));
-        g.fillRect ((float) rnd.nextInt (designW), (float) rnd.nextInt (designH), 2.0f, 2.0f);
+        g.setColour (Colours::white.withAlpha (0.025f * rnd.nextFloat()));
+        g.fillRect ((float) rnd.nextInt (designW), (float) rnd.nextInt (L::stripBottom + 14), 2.0f, 2.0f);
+    }
+    // Metal corner protectors
+    for (auto pt : { Point<float> (0, 0), Point<float> (W - 34, 0), Point<float> (0, (float) L::stripBottom - 20), Point<float> (W - 34, (float) L::stripBottom - 20) })
+    {
+        auto cr = Rectangle<float> (pt.x, pt.y, 34, 34);
+        ColourGradient m (Colour (0xffd8d8d4), cr.getX(), cr.getY(), Colour (0xff6a6a66), cr.getRight(), cr.getBottom(), false);
+        g.setGradientFill (m); g.fillRoundedRectangle (cr, 6);
+        g.setColour (Colour (0xff3a3a38)); g.fillEllipse (Rectangle<float> (6, 6).withCentre (cr.getCentre()));
     }
 
-    // Front panel
-    auto panel = Rectangle<float> (14, 304, (float) designW - 28, 260);
-    ColourGradient pg (Col::panel.brighter (0.08f), 0, panel.getY(), Col::panel.darker (0.3f), 0, panel.getBottom(), false);
-    g.setGradientFill (pg); g.fillRoundedRectangle (panel, 5);
-    g.setColour (Col::silver.withAlpha (0.55f)); g.drawRoundedRectangle (panel.reduced (1), 5, 1.4f);
-    g.setColour (Col::accent); g.fillRect (panel.getX() + 20, panel.getY() + 56, panel.getWidth() - 40, 2.0f);
+    // Brushed aluminium face plate (frames the green panel)
+    auto plate = Rectangle<float> (16, 16, W - 32, (float) L::stripBottom - 10);
+    ColourGradient al (Colour (0xffdcdcd8), 0, plate.getY(), Colour (0xffa9a9a4), 0, plate.getBottom(), false);
+    g.setGradientFill (al); g.fillRoundedRectangle (plate, 4);
+    for (int yy = (int) plate.getY(); yy < (int) plate.getBottom(); yy += 2)
+    {
+        g.setColour (Colours::white.withAlpha (0.05f + 0.05f * rnd.nextFloat()));
+        g.drawHorizontalLine (yy, plate.getX(), plate.getRight());
+    }
+    g.setColour (Colours::black.withAlpha (0.45f)); g.drawRoundedRectangle (plate, 4, 1.2f);
 
-    // Name plate
-    g.setColour (Col::legend);
-    g.setFont (font (25.0f, true));
-    g.drawText ("JONES", 36, 314, 120, 30, Justification::centredLeft);
-    g.setFont (font (15.0f, true));
-    g.drawText ("UNIVERSE ECHO", 128, 320, 200, 22, Justification::centredLeft);
-    g.setColour (Col::accent);
+    // Name strip on the aluminium
+    g.setColour (Col::ink);
+    g.setFont (Font (FontOptions (30.0f, Font::bold | Font::italic)));
+    g.drawText ("JONES", 46, 26, 140, 40, Justification::centredLeft);
+    g.setFont (font (20.0f, true));
+    g.drawText ("UNIVERSE ECHO", 160, 30, 230, 34, Justification::centredLeft);
+    g.setColour (Col::greenDark);
+    g.setFont (font (20.0f, true));
+    g.drawText ("UE-201", 336, 30, 100, 34, Justification::centredLeft);
+    g.setColour (Col::ink.withAlpha (0.65f));
     g.setFont (font (12.0f, true));
-    g.drawText ("UE-201", 262, 322, 80, 20, Justification::centredLeft);
-    g.setColour (Col::legendDim);
-    g.setFont (font (10.5f));
-    g.drawText ("TAPE ECHO  /  SPRING REVERB", 330, 322, 240, 20, Justification::centredLeft);
+    g.drawText ("TAPE ECHO  /  SPRING REVERB", W - 380, 30, 330, 34, Justification::centredRight);
 
-    // Section captions
-    g.setFont (font (11.0f, true));
-    g.setColour (Col::legendDim);
-    g.drawText ("INPUT LEVEL", 222, 374, 160, 14, Justification::centred);
-    g.drawText ("TONE", 650, 366, 180, 14, Justification::centred);
-    g.drawText ("REVERB", 836, 366, 80, 14, Justification::centred);
-    g.drawText ("ECHO", 930, 366, 250, 14, Justification::centred);
-    g.setColour (Col::legendDim.withAlpha (0.5f));
-    g.drawLine (660, 381, 820, 381, 1.0f);
-    g.drawLine (940, 381, 1180, 381, 1.0f);
+    // Green control field
+    auto field = Rectangle<float> (28, (float) L::greenTop, W - 56, (float) (L::greenBottom - L::greenTop));
+    g.setColour (Colours::black.withAlpha (0.35f)); g.fillRoundedRectangle (field.translated (0, 1.5f), 3);
+    ColourGradient gr (Col::green.brighter (0.08f), 0, field.getY(), Col::greenDark, 0, field.getBottom(), false);
+    g.setGradientFill (gr); g.fillRoundedRectangle (field, 3);
+    g.setColour (Colours::white.withAlpha (0.04f));
+    for (int i = 0; i < 900; ++i)   // painted metal texture
+        g.fillRect (field.getX() + rnd.nextFloat() * field.getWidth(), field.getY() + rnd.nextFloat() * field.getHeight(), 1.5f, 1.5f);
 
-    // Peak lamp
-    const Point<float> lampC (187, 404);
-    g.setColour (Col::legendDim); g.setFont (font (10.0f, true));
-    g.drawText ("PEAK", Rectangle<float> (50, 12).withCentre ({ lampC.x, lampC.y - 18 }), Justification::centred);
-    g.setColour (Colour (0xff8d8d88)); g.fillEllipse (Rectangle<float> (18, 18).withCentre (lampC));
-    if (peakLamp > 0) { g.setColour (Col::lamp.withAlpha (0.4f * peakLamp)); g.fillEllipse (Rectangle<float> (30, 30).withCentre (lampC)); }
-    g.setColour (Col::lamp.interpolatedWith (Col::lamp.darker (2.5f), 1.0f - peakLamp));
-    g.fillEllipse (Rectangle<float> (12, 12).withCentre (lampC));
+    // Captions and dividers on the green
+    g.setColour (Col::onGreen);
+    g.setFont (font (11.5f, true));
+    g.drawText ("LEVEL", 42, 80, 192, 14, Justification::centred);
+    g.drawText ("ECHO", 620, 120, 290, 14, Justification::centred);
+    g.drawText ("TONE", 910, 120, 180, 14, Justification::centred);
+    g.drawText ("REVERB", 1090, 120, 90, 14, Justification::centred);
+    g.setColour (Col::onGreenDim.withAlpha (0.6f));
+    g.drawLine (630, 136, 900, 136, 1.0f);
+    g.drawLine (918, 136, 1084, 136, 1.0f);
+    g.drawLine (1096, 136, 1172, 136, 1.0f);
+    g.drawLine (595, 96, 595, 312, 1.0f);
+    g.drawLine (906, 150, 906, 300, 1.0f);
+
+    // Peak lamp (red jewel in a chrome bezel)
+    const Point<float> lampC (268, 122);
+    g.setColour (Col::onGreen); g.setFont (font (10.5f, true));
+    g.drawText ("PEAK", Rectangle<float> (60, 12).withCentre ({ lampC.x, lampC.y + 22 }), Justification::centred);
+    g.setColour (Colour (0xffc9c9c4)); g.fillEllipse (Rectangle<float> (22, 22).withCentre (lampC));
+    g.setColour (Colour (0xff3c3c3a)); g.fillEllipse (Rectangle<float> (16, 16).withCentre (lampC));
+    if (peakLamp > 0) { g.setColour (Col::lamp.withAlpha (0.45f * peakLamp)); g.fillEllipse (Rectangle<float> (34, 34).withCentre (lampC)); }
+    g.setColour (Col::lamp.interpolatedWith (Col::lamp.darker (2.4f), 1.0f - peakLamp));
+    g.fillEllipse (Rectangle<float> (13, 13).withCentre (lampC));
 
     // Mode selector dial plate
-    const Point<float> mc (540, 462);
+    const Point<float> mc ((float) L::modeX, (float) L::modeY);
     const auto rp = modeKnob->slider.getRotaryParameters();
-    auto angleOf = [&] (int i) { return rp.startAngleRadians + (rp.endAngleRadians - rp.startAngleRadians) * (float) i / 11.0f; };
-    g.setFont (font (14.0f, true));
+    auto angleOf = [&] (float i) { return rp.startAngleRadians + (rp.endAngleRadians - rp.startAngleRadians) * i / 11.0f; };
+    g.setColour (Colours::black.withAlpha (0.18f));
+    g.fillEllipse (Rectangle<float> (196, 196).withCentre (mc));
+    g.setFont (font (15.0f, true));
     for (int i = 0; i < 12; ++i)
     {
-        g.setColour (Col::legend);
-        g.drawText (String (i + 1), Rectangle<float> (26, 16).withCentre (mc.getPointOnCircumference (84, angleOf (i))), Justification::centred);
-        g.setColour (Col::legendDim);
-        g.drawLine ({ mc.getPointOnCircumference (68, angleOf (i)), mc.getPointOnCircumference (74, angleOf (i)) }, 1.2f);
+        g.setColour (Col::onGreen);
+        g.drawText (String (i + 1), Rectangle<float> (26, 16).withCentre (mc.getPointOnCircumference (88, angleOf ((float) i))), Justification::centred);
+        g.drawLine ({ mc.getPointOnCircumference (72, angleOf ((float) i)), mc.getPointOnCircumference (77, angleOf ((float) i)) }, 1.4f);
     }
-    auto arc = [&] (int from, int to, Colour c, const String& text, float textAngle)
+    auto arc = [&] (float from, float to, const String& text, float textAngle)
     {
         Path a;
-        a.addCentredArc (mc.x, mc.y, 100, 100, 0, angleOf (from) - 0.1f, angleOf (to) + 0.1f, true);
-        g.setColour (c); g.strokePath (a, PathStrokeType (2.0f));
-        g.setFont (font (9.5f, true));
-        g.drawText (text, Rectangle<float> (110, 12).withCentre (mc.getPointOnCircumference (122, textAngle)), Justification::centred);
+        a.addCentredArc (mc.x, mc.y, 104, 104, 0, angleOf (from) - 0.09f, angleOf (to) + 0.09f, true);
+        g.setColour (Col::onGreen); g.strokePath (a, PathStrokeType (1.6f));
+        g.setFont (font (10.0f, true));
+        g.drawText (text, Rectangle<float> (120, 12).withCentre (mc.getPointOnCircumference (122, textAngle)), Justification::centred);
     };
-    arc (0, 3, Col::legend, "REPEAT", angleOf (0) + 0.75f);
-    arc (4, 10, Col::accent, "REPEAT + REVERB", angleOf (7));
-    arc (11, 11, Col::amber, "REVERB", angleOf (11) - 0.3f);
-    g.setColour (Col::legendDim);
-    g.setFont (font (10.5f, true));
-    g.drawText ("MODE SELECTOR", Rectangle<float> (140, 14).withCentre ({ mc.x, mc.y + 82 }), Justification::centred);
+    arc (0, 3, "REPEAT", angleOf (1.5f) - 0.12f);
+    arc (4, 10, "REPEAT + REVERB", angleOf (5.5f));
+    arc (11, 11, "REVERB", angleOf (11.0f) + 0.25f);
+    g.setColour (Col::onGreen);
+    g.setFont (font (11.5f, true));
+    g.drawText ("MODE SELECTOR", Rectangle<float> (160, 14).withCentre ({ mc.x - 150, mc.y + 108 }), Justification::centred);
 
-    // Extras strip
-    auto strip = Rectangle<float> (14, 572, (float) designW - 28, 60);
-    g.setColour (Colour (0xff1e1e1e)); g.fillRoundedRectangle (strip, 5);
-    g.setColour (Colour (0xff353535)); g.drawRoundedRectangle (strip, 5, 1.0f);
+    // Aluminium jack strip
+    const float jy = (float) L::greenBottom + 20;
+    g.setFont (font (10.0f, true));
+    auto jack = [&] (float x, const String& name)
+    {
+        const Point<float> c (x, jy);
+        g.setColour (Col::ink.withAlpha (0.8f));
+        g.drawText (name, Rectangle<float> (x + 16, jy - 6, 90, 12), Justification::centredLeft);
+        g.setColour (Colour (0xff2b2b2b)); g.fillEllipse (Rectangle<float> (18, 18).withCentre (c));
+        g.setColour (Colour (0xffeeeeea)); g.drawEllipse (Rectangle<float> (18, 18).withCentre (c), 2.0f);
+        g.setColour (Colours::black); g.fillEllipse (Rectangle<float> (7, 7).withCentre (c));
+    };
+    jack (54, "MIC 1"); jack (150, "MIC 2"); jack (246, "INSTRUMENT");
+    g.setColour (Col::ink.withAlpha (0.7f));
+    g.setFont (font (10.5f, true));
+    g.drawText ("ECHO CHAMBER  -  MADE BY JONES", W - 420, jy - 8, 380, 16, Justification::centredRight);
+
+    // Extras drawer (not on the original)
+    auto drawer = Rectangle<float> (16, (float) L::stripBottom + 8, W - 32, (float) frontH - L::stripBottom - 14);
+    g.setColour (Colour (0xff1c1c1c)); g.fillRoundedRectangle (drawer, 5);
+    g.setColour (Colour (0xff353535)); g.drawRoundedRectangle (drawer, 5, 1.0f);
     g.setColour (Col::legendDim);
     g.setFont (font (10.5f, true));
-    g.drawText ("PRESET", 36, 588, 100, 30, Justification::centredLeft);
-    g.drawText ("TAPE", 430, 588, 60, 30, Justification::centredRight);
-    g.setColour (Col::legendDim.withAlpha (0.6f));
+    g.drawText ("PRESET", 36, 402, 70, 30, Justification::centredLeft);
+    g.drawText ("TAPE", 366, 402, 56, 30, Justification::centredRight);
+    g.setColour (Col::legendDim.withAlpha (0.55f));
     g.setFont (font (10.0f));
-    g.drawText ("UNIVERSE EXTRAS  -  not on the original", 950, 588, 230, 30, Justification::centredRight);
+    g.drawText ("UNIVERSE EXTRAS  -  not on the original", 36, 440, 400, 16, Justification::centredLeft);
 }
 
 void UniverseEchoEditor::timerCallback()
 {
     const float pk = processor.inputPeak.load();
-    const float db = Decibels::gainToDecibels (pk, -60.0f);
-    meter.setLevel (db + 12.0f);   // 0 VU = -12 dBFS
-    const float lampTarget = pk > 0.84f ? 1.0f : 0.0f;   // around -1.5 dBFS
+    meter.setLevel (Decibels::gainToDecibels (pk, -60.0f) + 12.0f);   // 0 VU = -12 dBFS
+    const float lampTarget = pk > 0.84f ? 1.0f : 0.0f;                // lights around -1.5 dBFS
     const float newLamp = jmax (lampTarget, peakLamp * 0.8f);
-    if (std::abs (newLamp - peakLamp) > 0.01f) { peakLamp = newLamp; unit.repaint (160, 380, 60, 50); }
-    transport.tick();
+    if (std::abs (newLamp - peakLamp) > 0.01f) { peakLamp = newLamp; front.repaint (240, 96, 60, 60); }
+    if (lidOpen) transport.tick();
     if (presetBox.getSelectedId() != processor.getCurrentProgram() + 1)
         presetBox.setSelectedId (processor.getCurrentProgram() + 1, dontSendNotification);
 }
