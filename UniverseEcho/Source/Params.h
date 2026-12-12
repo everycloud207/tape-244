@@ -20,6 +20,7 @@ namespace PID
     inline constexpr const char* splice  = "splice";
     inline constexpr const char* dry     = "dry";
     inline constexpr const char* output  = "output";
+    inline constexpr const char* power   = "power";
 }
 
 inline juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
@@ -50,6 +51,7 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout
     layout.add (std::make_unique<AudioParameterBool> (ParameterID { PID::dry, 1 }, "Dry Signal", true));
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { PID::output, 1 }, "Output", NormalisableRange<float> (-20.0f, 20.0f, 0.1f), 0.0f,
         AudioParameterFloatAttributes().withLabel ("dB")));
+    layout.add (std::make_unique<AudioParameterBool> (ParameterID { PID::power, 1 }, "Power", true));
     return layout;
 }
 

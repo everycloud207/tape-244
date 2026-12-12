@@ -51,6 +51,18 @@ void UniverseEchoProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce
     const int numIn = getTotalNumInputChannels(), numOut = getTotalNumOutputChannels();
     if (n == 0 || numIn == 0) return;
 
+    // Power off: the unit is out of circuit (straight through) and the tape is cleared,
+    // like switching the real one off to stop a runaway.
+    const bool powered = p (PID::power) > 0.5f;
+    if (! powered)
+    {
+        wasPowered = false;
+        inputPeak.store (0.0f);
+        for (int ch = numIn; ch < numOut; ++ch) buffer.copyFrom (ch, 0, buffer, 0, 0, n);
+        return;
+    }
+    if (! wasPowered) { wasPowered = true; updateParams(); engine.reset(); }
+
     updateParams();
 
     if (mono.getNumSamples() < n) mono.setSize (1, n, false, false, true);   // host sent a bigger block than promised
@@ -80,7 +92,7 @@ void UniverseEchoProcessor::setCurrentProgram (int index)
     currentProgram = index;
     for (auto* param : getParameters())
         if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (param))
-            if (r->getParameterID() != PID::output)
+            if (r->getParameterID() != PID::output && r->getParameterID() != PID::power)
                 r->setValueNotifyingHost (r->getDefaultValue());
     for (const auto& [id, value] : presets[(size_t) index].values)
         if (auto* r = apvts.getParameter (id))

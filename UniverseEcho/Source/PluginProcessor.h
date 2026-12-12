@@ -46,6 +46,7 @@ private:
     vc::UniverseEchoEngine engine;
     juce::AudioBuffer<float> mono;
     int currentProgram = 0;
+    bool wasPowered = true;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (UniverseEchoProcessor)
 };

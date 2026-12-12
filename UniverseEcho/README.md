@@ -1,17 +1,18 @@
 # Jones Universe Echo (UE-201)
 
-![Jones Universe Echo](screenshot.png)
+![Jones Universe Echo](screenshot-lid.png)
 
-Green-and-silver front panel on a black tolex case, like the original. **Open Lid** shows the tape transport underneath (tape loop, erase/record/playback heads lighting up per mode, capstan turning at the motor speed, spring tank):
+Front panel laid out like the original: silver name strip, black panel with the green Mode Selector and green echo/tone panels, chrome knurled knobs, dark VU meter with peak lamp, power switch, and the silver jack strip with the Echo/Normal slide switch in the instrument box. Above it, the tape transport (tape loop, erase/record/playback heads lighting up per mode, capstan turning at the motor speed, spring tank). **Close Lid** hides it for a smaller window.
 
-![Lid open](screenshot-lid.png)
+![Lid closed](screenshot.png)
 
 A three-head tape echo with spring reverb (AU / VST3), modelled as closely as possible on the classic 1974 Japanese tape echo / spring reverb unit. Not affiliated with Roland; the original is referred to only to describe what's modelled.
 
 ## Front panel (as on the original)
 
-- **Input Volume** - unity at 5. Push it past 5 and the input amp starts to break up, which colours the echoes and the reverb. **Peak** lamp and an input **VU** meter.
-- **Echo / Normal** - Normal cuts the signal going onto the tape, but echoes already on it carry on (the classic dub move).
+- **Instrument Volume** - the input; unity at 5. Push it past 5 and the input amp starts to break up, which colours the echoes and the reverb. **Peak** lamp and an input **VU** meter.
+- **Power** - off takes the unit out of circuit and clears the tape (handy for stopping a runaway).
+- **Echo / Normal** (slide switch in the Instrument box) - Normal cuts the signal going onto the tape, but echoes already on it carry on (the classic dub move).
 - **Mode Selector**, 12 positions:
 
   | Mode | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
@@ -26,10 +27,11 @@ A three-head tape echo with spring reverb (AU / VST3), modelled as closely as po
 
 ## Universe extras (not on the original)
 
-- **Tape**: New / Used / Old - wow and flutter depth, top-end loss, hiss and oxide wear.
+- **Output Volume** and **Tape Age** sit where the original's mic volume knobs are (a plugin has one input).
+- **Tape Age**: New / Used / Old - wow and flutter depth, top-end loss, hiss and oxide wear.
 - **Splice** - the tape loop's splice coming round: a small dropout as it passes each head and a speed bump through the capstan.
 - **Dry** - turn off for use on an aux send.
-- **Output**, **Presets**, **Open Lid**.
+- **Presets**, **Close/Open Lid**.
 
 ## How it's modelled
 
