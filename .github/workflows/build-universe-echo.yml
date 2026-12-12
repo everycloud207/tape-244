@@ -1,0 +1,55 @@
+name: Build Jones Universe Echo
+
+on:
+  push:
+    branches: [main, universe-echo]
+    paths:
+      - 'UniverseEcho/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/build-universe-echo.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache JUCE download
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: juce-8.0.9-${{ runner.os }}-v2
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build AU + VST3
+        run: cmake --build build --config Release -j 4 --target UniverseEcho_AU UniverseEcho_VST3
+
+      - name: Sign (ad-hoc) and package
+        run: |
+          set -e
+          ART="build/UniverseEcho/UniverseEcho_artefacts/Release"
+          mkdir -p ue-out
+          cp -R "$ART/AU/Jones Universe Echo.component" ue-out/
+          cp -R "$ART/VST3/Jones Universe Echo.vst3" ue-out/
+          codesign --force --deep -s - "ue-out/Jones Universe Echo.component"
+          codesign --force --deep -s - "ue-out/Jones Universe Echo.vst3"
+          cp UniverseEcho/INSTALL.txt ue-out/
+          cd ue-out && ditto -c -k --sequesterRsrc . ../JonesUniverseEcho-mac.zip
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: JonesUniverseEcho-mac
+          path: JonesUniverseEcho-mac.zip
+
+      - name: Validate AU with auval
+        run: |
+          set -e
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "ue-out/Jones Universe Echo.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          auval -a | grep -i jue2 || true
+          auval -v aufx Jue2 Evcl

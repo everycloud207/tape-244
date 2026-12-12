@@ -1,0 +1,16 @@
+JONES UNIVERSE ECHO - install on a Mac (Logic Pro)
+
+1. Open Finder, press Cmd+Shift+G and paste:
+   ~/Library/Audio/Plug-Ins/Components
+2. Drag ONLY "Jones Universe Echo.component" into that folder.
+   (Optional, for other DAWs: put "Jones Universe Echo.vst3" in ~/Library/Audio/Plug-Ins/VST3)
+3. Open Terminal, paste this whole line, then press Return (it prints nothing when it works):
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/Jones\ Universe\ Echo.component
+   Then paste this one and press Return:
+   killall -9 AudioComponentRegistrar
+   (If Terminal shows "dquote>", press Ctrl+C and paste again.)
+4. Restart Logic. Find it under Audio FX > Audio Units > everycloud > Jones Universe Echo.
+   If it doesn't show: Logic Pro > Settings (hover) > Plug-in Manager, search "Jones",
+   select it and click "Reset & Rescan Selection".
+
+Tip: on an aux/bus send, load the "Wet Only (aux send)" preset or flip DRY to OFF.

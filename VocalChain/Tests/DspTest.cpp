@@ -49,6 +49,10 @@ int main()
         std::printf ("Preamp  0 dB drive, -30 dB sine -> %.2f dB\n", rmsDb (L, 4800));
         check (std::abs (rmsDb (L, 4800) - (-33.01f)) < 0.5f, "preamp clean at low level ~unity");
 
+        L = sine (12000, -30, 1); R = L; run (p, L, R);
+        std::printf ("Preamp clean, 12 kHz -> %+.2f dB\n", rmsDb (L, 4800) + 33.01f);
+        check (std::abs (rmsDb (L, 4800) + 33.01f) < 0.5f, "preamp keeps the top end when clean");
+
         p.setParams (6, 0, -30.0f);
         L = sine (1000, -10, 1); R = L; run (p, L, R);
         std::printf ("Preamp +30 dB drive, -10 dB sine -> %.2f dB (finite %d)\n", rmsDb (L, 4800), finite (L));

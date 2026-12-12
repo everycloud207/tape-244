@@ -2,7 +2,7 @@ name: Build Vocal Chain
 
 on:
   push:
-    branches: [main, vocal-chain]
+    branches: [main, vocal-chain, universe-echo]
     paths:
       - 'VocalChain/**'
       - 'CMakeLists.txt'

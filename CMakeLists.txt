@@ -57,6 +57,9 @@ target_link_libraries(Cassette4
 # ---------------------------------------------------------------------------
 add_subdirectory(VocalChain)
 
+# Jones Universe Echo: tape echo + spring reverb plugin (see UniverseEcho/)
+add_subdirectory(UniverseEcho)
+
 # ---------------------------------------------------------------------------
 # Cassette 4 Studio: standalone 4-track cassette recorder app
 # ---------------------------------------------------------------------------

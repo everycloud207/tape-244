@@ -68,7 +68,7 @@ public:
                 if (hpfOn) x = s.hp2.process (s.hp1.process (x));
                 x = s.lfBump.process (x * g);
                 x = shapeADAA (s, x);
-                x = s.dc.process (s.hfRoll.process (x));
+                x = s.dc.process (x);
                 bufs[c][i] = x * o;
             }
         }
@@ -91,13 +91,17 @@ private:
         return (logCosh (k * x + b) / k - tb * x) / (k * (1.0 - tb * tb));
     }
 
+    // Anti-aliasing applied to the distortion only (the residual s(x) - x), so the clean
+    // part of the signal passes at full bandwidth.
     static float shapeADAA (Chan& s, float xf)
     {
         const double x = xf, x1 = s.x1;
         s.x1 = xf;
         const double d = x - x1;
-        if (std::abs (d) < 1.0e-4) return (float) shape (0.5 * (x + x1));
-        return (float) ((antiderivative (x) - antiderivative (x1)) / d);
+        double resid;
+        if (std::abs (d) < 1.0e-4) resid = shape (0.5 * (x + x1)) - 0.5 * (x + x1);
+        else resid = ((antiderivative (x) - 0.5 * x * x) - (antiderivative (x1) - 0.5 * x1 * x1)) / d;
+        return (float) (x + resid);
     }
 
     double sr = 44100.0;

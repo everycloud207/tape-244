@@ -5,7 +5,7 @@ VOCAL CHAIN - install on a Mac (Logic Pro)
 2. Drag "Vocal Chain.component" into that folder.
    (Optional, for other DAWs: put "Vocal Chain.vst3" in ~/Library/Audio/Plug-Ins/VST3)
 3. Open Terminal and paste this line, then press Return:
-   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Vocal Chain.component"
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/Vocal\ Chain.component
    (This tells macOS the download is OK. The plugin isn't signed by Apple.)
 4. Restart Logic. Find it under Audio FX > Audio Units > everycloud > Vocal Chain.
    On a mono vocal track, pick the "Mono -> Stereo" version so the plate reverb is stereo.

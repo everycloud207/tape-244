@@ -1,10 +1,11 @@
 # Cassette 4
 
-This repo holds three things:
+This repo holds four things:
 
 - **Cassette 4** - a cassette tape plugin (AU / VST3) for Logic and other DAWs.
 - **Cassette 4 Studio** - a standalone 4-track cassette recorder app for the Mac, laid out like an early-80s portable studio. See below.
 - **Vocal Chain** - a full vocal channel strip plugin (preamp, program EQ, FET + opto compressors, de-esser, tape echo, plate). See [`VocalChain/README.md`](VocalChain/README.md).
+- **Jones Universe Echo** - a three-head tape echo with spring reverb, modelled on the classic 1974 tape echo. See [`UniverseEcho/README.md`](UniverseEcho/README.md).
 
 Not affiliated with TEAC/Tascam or any tape manufacturer; names are used only to describe the sounds being modelled.
 
