@@ -519,16 +519,14 @@ void UniverseEchoEditor::paintFront (Graphics& g)
     g.drawText ("UE-201", 410, (int) nameTop + 16, 160, 44, Justification::centredLeft);
     // Jones logo, top right: a "J" mark built from three parallel stripes + wordmark
     {
-        const float top = nameTop + 9, h = 52.0f, markW = 56.0f, x0 = W - 318;
+        const float top = nameTop + 9, h = 52.0f, markW = 46.0f, x0 = W - 308;
         const float sw = 13.0f;                          // total stripe width
         const float l = x0 + sw * 0.5f, r = x0 + markW - sw * 0.5f;
         const float t = top + sw * 0.5f, b = top + h - sw * 0.5f;
         const float rad = 13.0f;
-        // Centre line: top bar, down the right, round the bottom, short hook up on the left
+        // Centre line: straight down the stem, round the bottom, short hook up on the left
         Path j;
-        j.startNewSubPath (l - sw * 0.5f, t);
-        j.lineTo (r - rad, t);
-        j.quadraticTo (r, t, r, t + rad);
+        j.startNewSubPath (r, top);
         j.lineTo (r, b - rad);
         j.quadraticTo (r, b, r - rad, b);
         j.lineTo (l + rad, b);
