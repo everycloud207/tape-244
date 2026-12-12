@@ -1,0 +1,15 @@
+VOCAL CHAIN - install on a Mac (Logic Pro)
+
+1. Open Finder, press Cmd+Shift+G and paste:
+   ~/Library/Audio/Plug-Ins/Components
+2. Drag "Vocal Chain.component" into that folder.
+   (Optional, for other DAWs: put "Vocal Chain.vst3" in ~/Library/Audio/Plug-Ins/VST3)
+3. Open Terminal and paste this line, then press Return:
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Vocal Chain.component"
+   (This tells macOS the download is OK. The plugin isn't signed by Apple.)
+4. Restart Logic. Find it under Audio FX > Audio Units > everycloud > Vocal Chain.
+   On a mono vocal track, pick the "Mono -> Stereo" version so the plate reverb is stereo.
+   If it doesn't show: Logic Pro > Settings > Plug-in Manager, select it and click "Reset & Rescan Selection".
+
+Presets are in Logic's plug-in header preset menu (and in the PRESET box in the plugin):
+Amy - Back To Black, Amy - Frank, Buckley - Grace, Buckley - Hallelujah, Stacked Comp (no FX).

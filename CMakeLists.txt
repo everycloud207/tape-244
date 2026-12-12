@@ -53,6 +53,11 @@ target_link_libraries(Cassette4
         juce::juce_recommended_warning_flags)
 
 # ---------------------------------------------------------------------------
+# Vocal Chain: channel-strip vocal plugin (see VocalChain/)
+# ---------------------------------------------------------------------------
+add_subdirectory(VocalChain)
+
+# ---------------------------------------------------------------------------
 # Cassette 4 Studio: standalone 4-track cassette recorder app
 # ---------------------------------------------------------------------------
 juce_add_gui_app(Cassette4Studio

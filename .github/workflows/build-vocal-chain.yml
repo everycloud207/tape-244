@@ -1,0 +1,55 @@
+name: Build Vocal Chain
+
+on:
+  push:
+    branches: [main, vocal-chain]
+    paths:
+      - 'VocalChain/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/build-vocal-chain.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache JUCE download
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: juce-8.0.9-${{ runner.os }}-v2
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build AU + VST3
+        run: cmake --build build --config Release -j 4 --target VocalChain_AU VocalChain_VST3
+
+      - name: Sign (ad-hoc) and package
+        run: |
+          set -e
+          ART="build/VocalChain/VocalChain_artefacts/Release"
+          mkdir -p vc-out
+          cp -R "$ART/AU/Vocal Chain.component" vc-out/
+          cp -R "$ART/VST3/Vocal Chain.vst3" vc-out/
+          codesign --force --deep -s - "vc-out/Vocal Chain.component"
+          codesign --force --deep -s - "vc-out/Vocal Chain.vst3"
+          cp VocalChain/INSTALL.txt vc-out/
+          cd vc-out && ditto -c -k --sequesterRsrc . ../VocalChain-mac.zip
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: VocalChain-mac
+          path: VocalChain-mac.zip
+
+      - name: Validate AU with auval
+        run: |
+          set -e
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "vc-out/Vocal Chain.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          auval -a | grep -i vchn || true
+          auval -v aufx Vchn Evcl
