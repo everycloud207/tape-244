@@ -538,8 +538,8 @@ void UniverseEchoEditor::paintFront (Graphics& g)
         g.setColour (Col::ink);  g.strokePath (j, PathStrokeType (sw * 0.22f, PathStrokeType::curved, PathStrokeType::butt));
 
         g.setColour (Col::ink);
-        g.setFont (Font (FontOptions (52.0f, Font::bold)).withHorizontalScale (1.02f));
-        g.drawText ("Jones", Rectangle<float> (x0 + markW + 8, top - 6, 220, h + 12), Justification::centredLeft);
+        g.setFont (Font (FontOptions (50.0f, Font::bold)).withHorizontalScale (1.02f));
+        g.drawText ("JONES", Rectangle<float> (x0 + markW + 10, top - 6, 240, h + 12), Justification::centredLeft);
     }
     // Black gap and thin aluminium rule under the name strip
     g.setColour (Colour (0xff0a0a0a)); g.fillRect (left, nameBottom, right - left, 6.0f);
