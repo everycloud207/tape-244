@@ -517,16 +517,30 @@ void UniverseEchoEditor::paintFront (Graphics& g)
     g.drawText ("UNIVERSE ECHO", 70, (int) nameTop + 10, 400, 52, Justification::centredLeft);
     g.setFont (Font (FontOptions (30.0f, Font::bold)).withHorizontalScale (1.1f));
     g.drawText ("UE-201", 410, (int) nameTop + 16, 160, 44, Justification::centredLeft);
-    // Jones logo, top right: a "J" mark built from three parallel stripes + wordmark
+    // Jones logo, top right: a three-stripe "J" mark + JONES wordmark.
+    // The mark is sized from the wordmark's actual ink bounds so their tops and bottoms line up.
     {
-        const float top = nameTop + 9, h = 52.0f, markW = 46.0f, x0 = W - 308;
-        const float sw = 13.0f;                          // total stripe width
+        const Font wordFont = Font (FontOptions (50.0f, Font::bold)).withHorizontalScale (1.02f);
+        GlyphArrangement word;
+        word.addLineOfText (wordFont, "JONES", 0.0f, 0.0f);
+        Path outline;
+        word.createPath (outline);
+        const auto ink = outline.getBounds();                        // exact letter outlines, baseline at y = 0
+        const float capTop = nameTop + (nameBottom - nameTop - ink.getHeight()) * 0.5f;
+        const float baseline = capTop - ink.getY();
+        const float textX = (right - 40) - ink.getWidth();
+        word.moveRangeOfGlyphs (0, -1, textX - ink.getX(), baseline);
+
+        const float top = capTop, bottom = capTop + ink.getHeight();
+        const float h = bottom - top;
+        const float sw = h * 0.30f;                                  // total width of the three stripes
+        const float markW = h * 0.95f;
+        const float x0 = textX - 11.0f - markW;
         const float l = x0 + sw * 0.5f, r = x0 + markW - sw * 0.5f;
-        const float t = top + sw * 0.5f, b = top + h - sw * 0.5f;
-        const float rad = 13.0f;
-        // Centre line: straight down the stem, round the bottom, short hook up on the left
+        const float b = bottom - sw * 0.5f;                          // outer edge sits on the baseline
+        const float rad = sw * 0.85f;
         Path j;
-        j.startNewSubPath (r, top);
+        j.startNewSubPath (r, top);                                  // butt end flush with the cap height
         j.lineTo (r, b - rad);
         j.quadraticTo (r, b, r - rad, b);
         j.lineTo (l + rad, b);
@@ -538,8 +552,7 @@ void UniverseEchoEditor::paintFront (Graphics& g)
         g.setColour (Col::ink);  g.strokePath (j, PathStrokeType (sw * 0.22f, PathStrokeType::curved, PathStrokeType::butt));
 
         g.setColour (Col::ink);
-        g.setFont (Font (FontOptions (50.0f, Font::bold)).withHorizontalScale (1.02f));
-        g.drawText ("JONES", Rectangle<float> (x0 + markW + 10, top - 6, 240, h + 12), Justification::centredLeft);
+        word.draw (g);
     }
     // Black gap and thin aluminium rule under the name strip
     g.setColour (Colour (0xff0a0a0a)); g.fillRect (left, nameBottom, right - left, 6.0f);
