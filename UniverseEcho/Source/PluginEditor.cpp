@@ -517,15 +517,31 @@ void UniverseEchoEditor::paintFront (Graphics& g)
     g.drawText ("UNIVERSE ECHO", 70, (int) nameTop + 10, 400, 52, Justification::centredLeft);
     g.setFont (Font (FontOptions (30.0f, Font::bold)).withHorizontalScale (1.1f));
     g.drawText ("UE-201", 410, (int) nameTop + 16, 160, 44, Justification::centredLeft);
-    // Jones badge (square mark + name), top right
+    // Jones logo, top right: a "J" mark built from three parallel stripes + wordmark
     {
-        auto mark = Rectangle<float> (W - 128, nameTop + 9, 40, 34);
+        const float top = nameTop + 9, h = 52.0f, markW = 56.0f, x0 = W - 318;
+        const float sw = 13.0f;                          // total stripe width
+        const float l = x0 + sw * 0.5f, r = x0 + markW - sw * 0.5f;
+        const float t = top + sw * 0.5f, b = top + h - sw * 0.5f;
+        const float rad = 13.0f;
+        // Centre line: top bar, down the right, round the bottom, short hook up on the left
+        Path j;
+        j.startNewSubPath (l - sw * 0.5f, t);
+        j.lineTo (r - rad, t);
+        j.quadraticTo (r, t, r, t + rad);
+        j.lineTo (r, b - rad);
+        j.quadraticTo (r, b, r - rad, b);
+        j.lineTo (l + rad, b);
+        j.quadraticTo (l, b, l, b - rad);
+        j.lineTo (l, top + h * 0.55f);
+        const Colour bg (0xffd0d0cb);
+        g.setColour (Col::ink);  g.strokePath (j, PathStrokeType (sw, PathStrokeType::curved, PathStrokeType::butt));
+        g.setColour (bg);        g.strokePath (j, PathStrokeType (sw * 0.62f, PathStrokeType::curved, PathStrokeType::butt));
+        g.setColour (Col::ink);  g.strokePath (j, PathStrokeType (sw * 0.22f, PathStrokeType::curved, PathStrokeType::butt));
+
         g.setColour (Col::ink);
-        g.drawRoundedRectangle (mark, 4, 2.5f);
-        g.setFont (Font (FontOptions (26.0f, Font::bold | Font::italic)));
-        g.drawText ("J", mark, Justification::centred);
-        g.setFont (font (13.0f, true));
-        g.drawText ("Jones", Rectangle<float> (W - 150, nameTop + 44, 84, 18), Justification::centred);
+        g.setFont (Font (FontOptions (52.0f, Font::bold)).withHorizontalScale (1.02f));
+        g.drawText ("Jones", Rectangle<float> (x0 + markW + 8, top - 6, 220, h + 12), Justification::centredLeft);
     }
     // Black gap and thin aluminium rule under the name strip
     g.setColour (Colour (0xff0a0a0a)); g.fillRect (left, nameBottom, right - left, 6.0f);
